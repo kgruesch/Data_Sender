@@ -1,10 +1,10 @@
 #include <Arduino.h>
 
-#include <vector>
+// #include <vector>
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include <esp_now.h>
-#include <stdlib.h>
+// #include <stdlib.h>
 #include <ADS1115_lite.h>
 #include <Wire.h>
 #include <driver/gpio.h>
@@ -18,7 +18,7 @@ uint8_t broadcastAddr[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 ADS1115_lite ADS(ADS1115_DEFAULT_ADDRESS);
 
 typedef struct struct_message {
-  float boost_mBar, IAT_volts, Oil_pres_kPa, aux_volts;
+  float boost_volts, boost_mBar, IAT_volts, Oil_pres_kPa, aux_volts;
 } struct_message; 
 
 struct_message msg;
@@ -108,8 +108,9 @@ if (!esp_now_is_peer_exist(broadcastPeer.peer_addr)) {
 }
 
 void loop() {
-  
-  msg.boost_mBar   = read_ADS(0) * 599.5 - 122.74;
+  msg.boost_volts  = read_ADS(0);
+  delay(10);
+  msg.boost_mBar   = msg.boost_volts * 541.1765f - 16.4706f;
   delay(10);
   msg.IAT_volts    = read_ADS(1);
   delay(10);
